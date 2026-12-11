@@ -1,0 +1,9 @@
+node_modules/
+dist/
+live-pages/
+source-snapshot/
+*.log
+screenshots-kit/
+deploy/
+live-sitemap.txt
+quote-check-linked-pages.txt

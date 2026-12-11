@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Texas Repair Costs MCP — cited Texas repair prices for AI agents</title>
+<meta name="description" content="A live MCP server that gives AI agents cited, real 2026 Texas home-repair prices: estimates, city comparisons, contractor quote checks and permit rules.">
+<style>
+:root{--bg:#05070b;--panel:#0b1018;--panel2:#0f1622;--line:#1b2636;--txt:#e8eef7;--mut:#8696ad;--acc:#36f1cd;--acc2:#5b8cff;--warn:#ffb84d;--bad:#ff5d73;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:100%;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(900px 500px at 85% -10%,rgba(91,140,255,.18),transparent 60%),radial-gradient(700px 400px at -10% 20%,rgba(54,241,205,.10),transparent 60%),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/100% 32px;pointer-events:none;z-index:-1}
+a{color:var(--acc)}code,pre,.mono{font-family:var(--mono)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.14em;font-size:13px}.brand b{color:var(--acc)}
+.pill{font:12px var(--mono);padding:5px 10px;border:1px solid var(--line);border-radius:99px;color:var(--mut);display:inline-flex;gap:8px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}.dot.on{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.hero{padding:56px 0 28px}.hero h1{font-size:clamp(30px,5vw,54px);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em;font-weight:800}
+.hero h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);max-width:720px;font-size:17px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:28px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.stat b{display:block;font-size:26px;font-weight:800}.stat small{color:var(--mut);font:12px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.endpoint{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 16px;flex-wrap:wrap}
+.endpoint code{flex:1;min-width:200px;color:var(--acc);font-size:14px;word-break:break-all}
+button,.btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+button:hover{border-color:var(--acc)}button.primary{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#041015;border:0}
+h2{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:44px 0 14px;font-weight:700}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.tools button{display:block;width:100%;text-align:left;margin:0 0 8px;padding:11px 12px}
+.tools button.act{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.tools button small{display:block;color:var(--mut);font:11px var(--mono);margin-top:2px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.presets button{font-size:12px;padding:6px 10px;border-radius:99px}
+label{display:block;font:12px var(--mono);color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;background:#070b11;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:14px Inter,system-ui,sans-serif}
+input:focus,select:focus{outline:0;border-color:var(--acc)}
+.desc{color:var(--mut);font-size:13.5px;margin:4px 0 6px}
+.answer{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:#07120f;border:1px solid rgba(54,241,205,.35);display:none}
+.answer.err{background:#160a0d;border-color:rgba(255,93,115,.4)}
+.verdict{font:800 12px var(--mono);letter-spacing:.1em;padding:3px 8px;border-radius:6px;margin-right:8px}
+.v-LOW{background:rgba(91,140,255,.18);color:#9db8ff}.v-TYPICAL{background:rgba(54,241,205,.15);color:var(--acc)}.v-HIGH{background:rgba(255,184,77,.16);color:var(--warn)}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.pane h3{margin:0 0 6px;font:12px var(--mono);color:var(--mut);display:flex;justify-content:space-between;align-items:center}
+pre{margin:0;background:#04070b;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;max-height:420px;font-size:12px;line-height:1.5;color:#c9d6e8;white-space:pre-wrap;word-break:break-word}
+.ms{color:var(--mut);font:12px var(--mono)}
+.connect{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.connect .card h3{margin:0 0 8px;font-size:15px}
+.flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.node{flex:1;min-width:160px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.node b{display:block;margin-bottom:4px}.node span{color:var(--mut);font-size:13px}
+.arrow{align-self:center;color:var(--acc);font:20px var(--mono)}
+footer{color:var(--mut);font-size:12.5px;border-top:1px solid var(--line);margin-top:48px;padding:22px 0 40px}
+@media(max-width:860px){.grid,.panes,.connect{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.arrow{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">TEXAS REPAIR COSTS <b>// MCP</b></div><div class="pill"><span class="dot" id="dot"></span><span id="status">checking…</span></div></header>
+
+<section class="hero">
+<h1>Cited Texas repair prices,<br><span>as tools for any AI agent.</span></h1>
+<p>A live Model Context Protocol server built on the verified data behind <a href="https://texasrepaircosts.com">texasrepaircosts.com</a>. Agents can estimate a repair, compare Texas cities, tell a homeowner if a contractor quote is low, typical or high, and pull permit rules and red flags — every number traced to a published source.</p>
+<div class="stats">
+<div class="stat"><b id="s-tools">6</b><small>MCP tools</small></div>
+<div class="stat"><b id="s-guides">—</b><small>cited guides</small></div>
+<div class="stat"><b id="s-cities">—</b><small>Texas cities</small></div>
+<div class="stat"><b id="s-trades">—</b><small>trades</small></div>
+</div>
+<div class="endpoint"><span class="ms">MCP endpoint</span><code id="ep">__ORIGIN__/mcp</code><button data-copy="__ORIGIN__/mcp">Copy</button></div>
+</section>
+
+<h2>01 — Live playground</h2>
+<div class="grid">
+<div class="card tools" id="tools"><div class="ms">loading tools/list…</div></div>
+<div class="card">
+<div class="presets" id="presets"></div>
+<div id="tname" style="font-weight:800;font-size:18px"></div>
+<div class="desc" id="tdesc"></div>
+<form id="form" autocomplete="off"></form>
+<div style="display:flex;gap:10px;align-items:center;margin-top:14px"><button class="primary" id="run">Run tools/call ▸</button><span class="ms" id="ms"></span></div>
+<div class="answer" id="answer"></div>
+<div class="panes">
+<div class="pane"><h3>JSON-RPC request <button data-copyfrom="req" style="padding:3px 8px">Copy</button></h3><pre id="req">—</pre></div>
+<div class="pane"><h3>JSON-RPC response <button data-copyfrom="res" style="padding:3px 8px">Copy</button></h3><pre id="res">—</pre></div>
+</div>
+</div>
+</div>
+
+<h2>02 — Connect your agent</h2>
+<div class="connect">
+<div class="card"><h3>Cursor / any Streamable-HTTP client</h3><pre id="c1"></pre><button data-copyfrom="c1" style="margin-top:8px">Copy</button></div>
+<div class="card"><h3>Claude Desktop (via mcp-remote)</h3><pre id="c2"></pre><button data-copyfrom="c2" style="margin-top:8px">Copy</button></div>
+<div class="card"><h3>MCP Inspector</h3><pre id="c3"></pre><button data-copyfrom="c3" style="margin-top:8px">Copy</button></div>
+<div class="card"><h3>curl</h3><pre id="c4"></pre><button data-copyfrom="c4" style="margin-top:8px">Copy</button></div>
+</div>
+
+<h2>03 — How it works</h2>
+<div class="flow">
+<div class="node"><b>AI agent</b><span>Claude, Cursor, a custom agent, or this page</span></div><div class="arrow">→</div>
+<div class="node"><b>POST /mcp</b><span>JSON-RPC 2.0 · MCP Streamable HTTP · stateless · CORS open</span></div><div class="arrow">→</div>
+<div class="node"><b>6 read-only tools + resources</b><span>estimate · compare · quote check · permits &amp; checklist · search · catalog</span></div><div class="arrow">→</div>
+<div class="node"><b>Verified dataset</b><span>Parsed from the live cited guides; every figure keeps its [n] source link</span></div>
+</div>
+
+<footer>Estimates only, not quotes or professional, legal or insurance advice. Figures are copied from the cited sources on <a href="https://texasrepaircosts.com">Texas Repair Costs</a> guides. Built on Cloudflare Workers for lablab.ai Agent Stack 48 · <a href="https://github.com/colton-summerlin/texas-repair-costs-mcp">GitHub</a> · <a href="/health">/health</a></footer>
+</div>
+<script>
+(function(){
+var ORIGIN=location.origin, EP=ORIGIN+"/mcp", TOOLS=[], cur=null, rid=1;
+var $=function(i){return document.getElementById(i)};
+var PRESETS=[
+ ["Is $2,400 fair for a Dallas roof repair?","check_contractor_quote",{trade:"roof repair",city:"Dallas",quote_amount:2400}],
+ ["Cheapest city for foundation repair","compare_texas_cities",{trade:"foundation repair"}],
+ ["Houston AC compressor cost","estimate_repair_cost",{trade:"ac repair",city:"Houston",scope:"compressor"}],
+ ["Dallas roof permit + red flags","check_permit_and_contractor_checklist",{trade:"roof repair",city:"Dallas"}],
+ ["Search: hail","search_guides",{query:"hail"}],
+ ["What's covered?","list_supported_trades_and_cities",{}]
+];
+$("ep").textContent=EP;
+document.querySelectorAll("[data-copy]").forEach(function(b){b.setAttribute("data-copy",EP)});
+$("c1").textContent=JSON.stringify({mcpServers:{"texas-repair-costs":{url:EP}}},null,2);
+$("c2").textContent=JSON.stringify({mcpServers:{"texas-repair-costs":{command:"npx",args:["-y","mcp-remote",EP]}}},null,2);
+$("c3").textContent="npx @modelcontextprotocol/inspector\n# Transport: Streamable HTTP\n# URL: "+EP;
+$("c4").textContent="curl -s "+EP+" \\\n  -H 'Content-Type: application/json' \\\n  -H 'Accept: application/json, text/event-stream' \\\n  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"check_contractor_quote\",\"arguments\":{\"trade\":\"roof repair\",\"city\":\"Houston\",\"quote_amount\":1800}}}'";
+function rpc(method,params){var body={jsonrpc:"2.0",id:rid++,method:method,params:params||{}};
+ return fetch(EP,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){return {req:body,res:j}})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function pick(name,args){cur=TOOLS.find(function(t){return t.name===name});if(!cur)return;
+ document.querySelectorAll(".tools button").forEach(function(b){b.classList.toggle("act",b.dataset.t===name)});
+ $("tname").textContent=cur.title||cur.name;$("tdesc").textContent=cur.description;
+ var f=$("form");f.innerHTML="";var props=(cur.inputSchema&&cur.inputSchema.properties)||{},req=cur.inputSchema.required||[];
+ Object.keys(props).forEach(function(k){var p=props[k];var l=document.createElement("label");l.textContent=k+(req.indexOf(k)>=0?" *":" (optional)");f.appendChild(l);
+  var i=document.createElement("input");i.name=k;i.dataset.type=p.type;
+  if(p.type==="number"||p.type==="integer"){i.type="number";i.step="any"}
+  i.placeholder=(p.description||"").slice(0,90);
+  var v=args&&args[k];if(v!=null)i.value=Array.isArray(v)?v.join(", "):v;f.appendChild(i)});
+ if(!Object.keys(props).length){f.innerHTML='<div class="ms">No arguments needed.</div>'}
+}
+function collect(){var a={};$("form").querySelectorAll("input").forEach(function(i){var v=i.value.trim();if(!v)return;var t=i.dataset.type;
+ a[i.name]=t==="number"||t==="integer"?Number(v):t==="array"?v.split(",").map(function(x){return x.trim()}).filter(Boolean):v});return a}
+function show(r,ms){$("req").textContent=JSON.stringify(r.req,null,2);$("res").textContent=JSON.stringify(r.res,null,2);$("ms").textContent=ms+" ms round-trip";
+ var a=$("answer"),res=r.res.result;a.style.display="block";
+ if(r.res.error||(res&&res.isError)){a.className="answer err";a.innerHTML=esc(r.res.error?r.res.error.message:res.content[0].text);return}
+ a.className="answer";var sc=res.structuredContent||{},v=sc.verdict?'<span class="verdict v-'+sc.verdict+'">'+sc.verdict+'</span>':"";
+ var link=sc.source_url||(sc.citation&&sc.citation.url)||"";
+ a.innerHTML=v+esc(res.content[0].text)+(link?'<div style="margin-top:8px"><a href="'+esc(link)+'" target="_blank" rel="noopener">Source guide ↗</a></div>':"")}
+function run(){if(!cur)return;var t0=performance.now();$("run").disabled=true;
+ rpc("tools/call",{name:cur.name,arguments:collect()}).then(function(r){show(r,Math.round(performance.now()-t0))}).catch(function(e){$("res").textContent=String(e)}).finally(function(){$("run").disabled=false})}
+$("run").onclick=function(e){e.preventDefault();run()};$("form").onsubmit=function(e){e.preventDefault();run()};
+document.addEventListener("click",function(e){var b=e.target.closest("[data-copy],[data-copyfrom]");if(!b)return;var t=b.dataset.copy||$(b.dataset.copyfrom).textContent;
+ navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){var o=b.textContent;b.textContent="Copied";setTimeout(function(){b.textContent=o},1200)})});
+fetch(ORIGIN+"/health").then(function(r){return r.json()}).then(function(h){$("dot").classList.add("on");$("status").textContent="live · v"+h.server.version;
+ $("s-guides").textContent=h.guides;$("s-cities").textContent=h.cities;$("s-trades").textContent=h.trades;$("s-tools").textContent=h.tools}).catch(function(){$("status").textContent="offline"});
+rpc("initialize",{protocolVersion:"2025-06-18",capabilities:{},clientInfo:{name:"trc-playground",version:"1.0"}}).then(function(){return rpc("tools/list",{})}).then(function(r){TOOLS=r.res.result.tools;
+ $("tools").innerHTML=TOOLS.map(function(t){return '<button data-t="'+t.name+'">'+esc(t.title||t.name)+'<small>'+t.name+'</small></button>'}).join("");
+ $("tools").querySelectorAll("button").forEach(function(b){b.onclick=function(){pick(b.dataset.t)}});
+ $("presets").innerHTML=PRESETS.map(function(p,i){return '<button data-p="'+i+'">'+esc(p[0])+'</button>'}).join("");
+ $("presets").querySelectorAll("button").forEach(function(b){b.onclick=function(){var p=PRESETS[b.dataset.p];pick(p[1],p[2]);run()}});
+ var p=PRESETS[0];pick(p[1],p[2]);run();
+}).catch(function(e){$("tools").innerHTML='<div class="ms">Could not reach /mcp: '+esc(e)+'</div>'});
+})();
+</script>
+</body>
+</html>

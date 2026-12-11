@@ -1,0 +1,7 @@
+name = "trc-mcp"
+main = "dist/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+no_bundle = true
+[build]
+command = "npm run build"
